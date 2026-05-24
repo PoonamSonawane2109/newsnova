@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NewsNova — Your World, Headlined</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗞</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     MASTHEAD
+═══════════════════════════════════════ -->
+<header class="masthead" id="masthead">
+  <div class="logo">News<span>Nova</span></div>
+
+  <div class="masthead-center">
+    <div class="masthead-date" id="masthead-date"></div>
+    <div class="masthead-tagline">Your World, Headlined</div>
+  </div>
+
+  <div class="masthead-actions">
+    <button class="btn btn-ghost" id="screenshot-btn" title="Capture screenshot">
+      <span>📷</span> Screenshot
+    </button>
+    <button class="btn btn-ghost" id="notes-toggle-btn" title="Open notes">
+      <span>📝</span> Notes
+      <span class="notes-badge" id="notes-badge" style="display:none">0</span>
+    </button>
+    <div class="theme-toggle" id="theme-toggle" title="Toggle dark mode">
+      <span id="theme-icon">🌙</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════
+     BREAKING TICKER
+═══════════════════════════════════════ -->
+<div class="ticker-bar">
+  <span class="ticker-label">BREAKING</span>
+  <div class="ticker-track">
+    <div class="ticker-content" id="ticker-content">Loading latest headlines…</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     CATEGORY NAV
+═══════════════════════════════════════ -->
+<nav class="cat-nav">
+  <button class="cat-btn active" data-cat="general">🌐 Top Stories</button>
+  <button class="cat-btn" data-cat="technology">💻 Technology</button>
+  <button class="cat-btn" data-cat="business">📊 Business</button>
+  <button class="cat-btn" data-cat="science">🔬 Science</button>
+  <button class="cat-btn" data-cat="health">🏥 Health</button>
+  <button class="cat-btn" data-cat="sports">⚽ Sports</button>
+  <button class="cat-btn" data-cat="entertainment">🎬 Entertainment</button>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     MAIN LAYOUT
+═══════════════════════════════════════ -->
+<div class="layout">
+
+  <!-- ── MAIN FEED ── -->
+  <main class="main-feed" id="main-feed">
+
+    <!-- Search -->
+    <div class="search-wrap">
+      <input type="text" class="search-input" id="search-input"
+        placeholder="Search headlines, topics, keywords…" autocomplete="off">
+      <button class="search-clear" id="search-clear" title="Clear search">✕</button>
+      <span class="search-icon">🔍</span>
+    </div>
+
+    <!-- Section header -->
+    <div class="section-header">
+      <h2 class="section-title" id="section-title">Top Stories</h2>
+      <div class="section-line"></div>
+      <span class="article-count" id="article-count"></span>
+    </div>
+
+    <!-- API badge -->
+    <div id="api-badge" class="api-badge" style="display:none"></div>
+
+    <!-- Featured article -->
+    <div id="featured-container"></div>
+
+    <!-- Article grid -->
+    <div id="articles-container" class="articles-grid"></div>
+
+    <!-- Load more -->
+    <div class="load-more-wrap">
+      <button class="btn-load" id="load-more-btn" style="display:none">
+        Load More Stories
+      </button>
+      <div class="spinner-wrap" id="spinner" style="display:none">
+        <div class="spinner"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Notes -->
+    <div class="sidebar-block notes-block" id="notes-panel">
+      <div class="sidebar-section-title">📝 My Notes</div>
+      <textarea class="notes-area" id="notes-textarea"
+        placeholder="Jot down important information, quotes, or ideas…"></textarea>
+      <div class="notes-actions">
+        <button class="note-btn save-btn" id="save-note-btn">Save</button>
+        <button class="note-btn" id="clear-note-btn">Clear</button>
+        <button class="note-btn" id="export-notes-btn">Export</button>
+      </div>
+      <div class="saved-notes-list" id="saved-notes-list"></div>
+    </div>
+
+    <!-- Trending -->
+    <div class="sidebar-block">
+      <div class="sidebar-section-title">🔥 Trending Now</div>
+      <div id="trending-list">
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line short"></div>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line short"></div>
+        <div class="skeleton-line"></div>
+      </div>
+    </div>
+
+    <!-- Sources -->
+    <div class="sidebar-block">
+      <div class="sidebar-section-title">📰 Sources</div>
+      <div class="sources-grid" id="sources-grid">
+        <div class="skeleton-pill"></div>
+        <div class="skeleton-pill"></div>
+        <div class="skeleton-pill"></div>
+        <div class="skeleton-pill"></div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="sidebar-block stats-block">
+      <div class="sidebar-section-title">📈 Session Stats</div>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-num" id="stat-read">0</div>
+          <div class="stat-label">Articles Read</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="stat-notes">0</div>
+          <div class="stat-label">Notes Saved</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="stat-saved">0</div>
+          <div class="stat-label">Bookmarks</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="stat-screenshots">0</div>
+          <div class="stat-label">Screenshots</div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREENSHOT MODAL
+═══════════════════════════════════════ -->
+<div class="modal-overlay" id="screenshot-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📷 Screenshot Preview</div>
+      <button class="modal-close" data-modal="screenshot-modal">✕</button>
+    </div>
+    <canvas id="screenshot-canvas"></canvas>
+    <div class="modal-actions">
+      <button class="btn btn-accent" id="download-screenshot-btn">⬇️ Download PNG</button>
+      <button class="btn btn-outline" data-modal="screenshot-modal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     ARTICLE MODAL
+═══════════════════════════════════════ -->
+<div class="modal-overlay" id="article-modal">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <div class="modal-title" id="article-modal-title">Article</div>
+      <button class="modal-close" data-modal="article-modal">✕</button>
+    </div>
+    <div id="article-modal-body"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TOAST
+═══════════════════════════════════════ -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════
+     SCRIPTS
+═══════════════════════════════════════ -->
+<script src="/app.js"></script>
+</body>
+</html>
